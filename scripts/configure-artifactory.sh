@@ -12,6 +12,7 @@ remoteRepositories:
   docker-ghcr:
     type: docker
     url: https://ghcr.io
+    enableTokenAuthentication: true
     repoLayout: simple-default
 localRepositories:
   docker-staging-local:
