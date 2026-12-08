@@ -96,9 +96,10 @@ docker compose up -d
 pipeline-lab` на http://localhost:18082 и войдите в реестр командой
 `docker login localhost:18081` с учётными данными этого стенда.
 
-В интерфейсе Artifactory создайте удалённый Docker-репозиторий
-`docker-ghcr` с URL `https://ghcr.io`, виртуальный `docker` поверх
-него и два локальных `docker-staging-local` и `docker-release-local`.
+Запустите `./scripts/configure-artifactory.sh`, чтобы создать
+удалённый Docker-репозиторий `docker-ghcr` с URL `https://ghcr.io`,
+виртуальный `docker` поверх него и два локальных репозитория
+`docker-staging-local` и `docker-release-local`.
 
 ```bash
 ./scripts/promote.sh 1.0.0
