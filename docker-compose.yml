@@ -6,7 +6,6 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: artifactory-postgres
     environment:
       POSTGRES_USER: artifactory
       POSTGRES_PASSWORD: password
@@ -22,7 +21,6 @@ services:
 
   artifactory:
     image: releases-docker.jfrog.io/jfrog/artifactory-jcr:latest
-    container_name: artifactory
     depends_on:
       postgres:
         condition: service_healthy
@@ -34,8 +32,8 @@ services:
       JF_SHARED_DATABASE_USERNAME: artifactory
       JF_SHARED_DATABASE_PASSWORD: password
     ports:
-      - "127.0.0.1:8081:8081"   # Artifactory API и docker-репозитории (path-метод)
-      - "127.0.0.1:8082:8082"   # веб-интерфейс (router)
+      - "127.0.0.1:18081:8081"   # Artifactory API и docker-репозитории (path-метод)
+      - "127.0.0.1:18082:8082"   # веб-интерфейс (router)
     volumes:
       - artifactory_data:/var/opt/jfrog/artifactory
       # Ключ кластера: без него JCR падает при первом запуске

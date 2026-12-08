@@ -8,7 +8,7 @@ if [[ ! "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 
 server_id="${JF_SERVER_ID:-pipeline-lab}"
-registry=localhost:8081
+registry=localhost:18081
 source_image="$registry/docker/klovak96/pipeline-lab:$tag"
 staging_image="$registry/docker-staging-local/pipeline-lab:$tag"
 

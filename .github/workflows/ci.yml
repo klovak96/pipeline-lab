@@ -37,12 +37,14 @@ jobs:
         run: |
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           version="$GITHUB_SHA"
+          image_tag="sha-$GITHUB_SHA"
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             version="${GITHUB_REF_NAME#v}"
+            image_tag="$image_tag-$GITHUB_REF_NAME"
           fi
           {
             echo "repository=$image"
-            echo "image=$image:sha-$GITHUB_SHA"
+            echo "image=$image:$image_tag"
             echo "version=$version"
           } >> "$GITHUB_OUTPUT"
       - name: Generate image tags
@@ -52,7 +54,8 @@ jobs:
           images: ${{ steps.version.outputs.repository }}
           flavor: latest=false
           tags: |
-            type=sha,format=long
+            type=sha,format=long,enable=${{ github.ref_type == 'branch' }}
+            type=sha,format=long,suffix=-${{ github.ref_name }},enable=${{ github.ref_type == 'tag' }}
             type=semver,pattern={{version}}
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
       - uses: docker/setup-buildx-action@v3
