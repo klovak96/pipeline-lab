@@ -70,3 +70,46 @@ lesson 1 и lesson 2 выполнены полностью - 10
 
 Один отчёт: по занятию 1 — скриншоты из шагов, по занятию 2 — артефакты
 из каждого задания (см. раздел «В отчёт» в каждом README).
+
+## Запуск решения
+
+CI проверяет Python-код и запускает Trivy на том же образе, который
+затем загружает в GHCR. Smoke-тест скачивает опубликованный образ и
+проверяет HTTP-ответы `/health` и `/`. Пуш в `main` публикует
+`sha-<полный хэш>` и `latest`. Пуш тега `v1.0.0` публикует
+`sha-<полный хэш>` и `1.0.0`, а `/` возвращает версию `1.0.0`.
+Отдельный токен GHCR для стенда не нужен, образ открыт для чтения.
+
+### Локальный реестр и деплой
+
+При первом запуске создайте ключ для этого стенда. Сохраните тот же
+ключ для дальнейших запусков с существующей базой Artifactory.
+
+```bash
+mkdir -p jcr-keys
+(umask 077; test -f jcr-keys/master.key || openssl rand -hex 32 > jcr-keys/master.key)
+docker compose up -d
+```
+
+В мастере на http://localhost:8082/ui/ примите соглашение JFrog и
+укажите базовый URL `http://localhost:8081`. Настройте `jf c add
+pipeline-lab` на http://localhost:8082 и войдите в реестр командой
+`docker login localhost:8081` с учётными данными этого стенда.
+
+В интерфейсе Artifactory создайте удалённый Docker-репозиторий
+`docker-ghcr` с URL `https://ghcr.io`, виртуальный `docker` поверх
+него и два локальных `docker-staging-local` и `docker-release-local`.
+
+```bash
+./scripts/promote.sh 1.0.0
+APP_TAG=1.0.0 docker compose -f docker-compose.deploy.yml pull
+APP_TAG=1.0.0 docker compose -f docker-compose.deploy.yml up -d
+curl -fsS localhost:8080/health
+curl -fsS localhost:8080/
+docker compose -f docker-compose.deploy.yml ps
+```
+
+Для отката укажите уже опубликованный тег в `APP_TAG` и повторите
+`pull` и `up -d`. Docker Compose скачает образ из release. CI
+собирает образы под Linux/amd64, поэтому эта платформа указана в
+файле деплоя и при загрузке образа для promotion.
